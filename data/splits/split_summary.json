@@ -1,0 +1,55 @@
+{
+  "seed": 42,
+  "total_images": 2527,
+  "splits": {
+    "train": {
+      "count": 1768,
+      "per_class": {
+        "cardboard": 282,
+        "glass": 350,
+        "metal": 287,
+        "paper": 416,
+        "plastic": 337,
+        "trash": 96
+      }
+    },
+    "val": {
+      "count": 379,
+      "per_class": {
+        "cardboard": 61,
+        "glass": 75,
+        "metal": 61,
+        "paper": 89,
+        "plastic": 72,
+        "trash": 21
+      }
+    },
+    "test": {
+      "count": 380,
+      "per_class": {
+        "cardboard": 60,
+        "glass": 76,
+        "metal": 62,
+        "paper": 89,
+        "plastic": 73,
+        "trash": 20
+      }
+    }
+  },
+  "class_weights_by_idx": {
+    "0": 1.044917,
+    "1": 0.841905,
+    "2": 1.026713,
+    "3": 0.708333,
+    "4": 0.874382,
+    "5": 3.069444
+  },
+  "class_weights_by_name": {
+    "cardboard": 1.044917,
+    "glass": 0.841905,
+    "metal": 1.026713,
+    "paper": 0.708333,
+    "plastic": 0.874382,
+    "trash": 3.069444
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "selected_model": "mobilenetv2_035",
+  "classes": [
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "trash"
+  ],
+  "input_size": [
+    160,
+    160,
+    3
+  ],
+  "input_dtype": "int8",
+  "input_scale": 1.0,
+  "input_zero_point": -128,
+  "output_dtype": "int8",
+  "output_scale": 0.00390625,
+  "output_zero_point": -128,
+  "bins": {
+    "paper_bin": [
+      "paper",
+      "cardboard"
+    ],
+    "containers_bin": [
+      "plastic",
+      "metal",
+      "glass"
+    ],
+    "general_waste": [
+      "trash"
+    ]
+  },
+  "bin_labels": {
+    "paper_bin": "Paper & Cardboard Bin",
+    "containers_bin": "Containers Bin (Plastic, Metal, Glass)",
+    "general_waste": "General Waste Bin"
+  },
+  "default_threshold": 0.5,
+  "max_entropy_ratio": 0.85,
+  "live_smoothing": {
+    "window_size_n": 5,
+    "stability_frames_m": 3
+  }
+}

@@ -1,0 +1,1054 @@
+{
+  "generated_at_utc": "2026-12-14T15:45:13.052930+00:00",
+  "dataset": {
+    "name": "TrashNet (garythung/trashnet)",
+    "total_images": 2527,
+    "splits": {
+      "train": {
+        "count": 1768,
+        "per_class": {
+          "cardboard": 282,
+          "glass": 350,
+          "metal": 287,
+          "paper": 416,
+          "plastic": 337,
+          "trash": 96
+        }
+      },
+      "val": {
+        "count": 379,
+        "per_class": {
+          "cardboard": 61,
+          "glass": 75,
+          "metal": 61,
+          "paper": 89,
+          "plastic": 72,
+          "trash": 21
+        }
+      },
+      "test": {
+        "count": 380,
+        "per_class": {
+          "cardboard": 60,
+          "glass": 76,
+          "metal": 62,
+          "paper": 89,
+          "plastic": 73,
+          "trash": 20
+        }
+      }
+    },
+    "class_weights": {
+      "cardboard": 1.044917,
+      "glass": 0.841905,
+      "metal": 1.026713,
+      "paper": 0.708333,
+      "plastic": 0.874382,
+      "trash": 3.069444
+    }
+  },
+  "hardware_budget": {
+    "max_model_size_kb": 3072.0,
+    "max_peak_activation_kb": 2048.0,
+    "quantization": "int8"
+  },
+  "selected_model": "mobilenetv2_035",
+  "tuned_threshold": 0.5,
+  "bins": {
+    "paper_bin": [
+      "paper",
+      "cardboard"
+    ],
+    "containers_bin": [
+      "plastic",
+      "metal",
+      "glass"
+    ],
+    "general_waste": [
+      "trash"
+    ]
+  },
+  "bin_labels": {
+    "paper_bin": "Paper & Cardboard Bin",
+    "containers_bin": "Containers Bin (Plastic, Metal, Glass)",
+    "general_waste": "General Waste Bin"
+  },
+  "candidates": [
+    {
+      "name": "tiny_cnn",
+      "parameters": 140353,
+      "macs": 23823040,
+      "float32_size_kb": 552.2,
+      "int8_size_kb": 188.98,
+      "estimated_peak_activation_kb": 225.0,
+      "peak_activation_note": "First-order estimate: max single-op (input + output) activation bytes in int8.",
+      "float32_test_accuracy": 0.7763,
+      "int8_test_accuracy": 0.7737,
+      "int8_test_macro_f1": 0.7624,
+      "int8_test_bin_accuracy": 0.8789,
+      "float_vs_int8_agreement": 0.9816,
+      "laptop_latency": {
+        "mean_ms": 5.144,
+        "median_ms": 4.748,
+        "p95_ms": 8.218,
+        "note": "Measured on laptop CPU (not microcontroller hardware)."
+      },
+      "quantization": {
+        "input_dtype": "int8",
+        "input_scale": 1.0,
+        "input_zero_point": -128,
+        "output_dtype": "int8",
+        "output_scale": 0.00390625,
+        "output_zero_point": -128,
+        "runtime": "ai-edge-litert"
+      },
+      "budget_check": {
+        "size_ok": true,
+        "peak_ram_ok": true,
+        "int8_io_ok": true,
+        "meets_all": true
+      },
+      "int8_tflite_path": "models/candidates/tiny_cnn_int8.tflite",
+      "float32_tflite_path": "models/candidates/tiny_cnn_float32.tflite",
+      "test_metrics": {
+        "total_images": 380,
+        "accuracy": 0.7737,
+        "macro_f1": 0.7624,
+        "per_class": {
+          "cardboard": {
+            "precision": 0.8833,
+            "recall": 0.8833,
+            "f1": 0.8833,
+            "support": 60
+          },
+          "glass": {
+            "precision": 0.8333,
+            "recall": 0.6579,
+            "f1": 0.7353,
+            "support": 76
+          },
+          "metal": {
+            "precision": 0.6486,
+            "recall": 0.7742,
+            "f1": 0.7059,
+            "support": 62
+          },
+          "paper": {
+            "precision": 0.8085,
+            "recall": 0.8539,
+            "f1": 0.8306,
+            "support": 89
+          },
+          "plastic": {
+            "precision": 0.7647,
+            "recall": 0.7123,
+            "f1": 0.7376,
+            "support": 73
+          },
+          "trash": {
+            "precision": 0.625,
+            "recall": 0.75,
+            "f1": 0.6818,
+            "support": 20
+          }
+        },
+        "raw_bin_accuracy": 0.8789,
+        "raw_false_accept_rate": 0.1211,
+        "threshold_used": 0.5,
+        "thresholded": {
+          "coverage": 0.8553,
+          "bin_accuracy_on_decided": 0.9292,
+          "false_accept_rate": 0.0605,
+          "false_accept_rate_on_decided": 0.0708,
+          "uncertain_rate": 0.1447
+        },
+        "confusion_matrix": [
+          [
+            53,
+            0,
+            3,
+            3,
+            0,
+            1
+          ],
+          [
+            2,
+            50,
+            12,
+            4,
+            8,
+            0
+          ],
+          [
+            2,
+            3,
+            48,
+            3,
+            2,
+            4
+          ],
+          [
+            1,
+            0,
+            4,
+            76,
+            6,
+            2
+          ],
+          [
+            2,
+            7,
+            4,
+            6,
+            52,
+            2
+          ],
+          [
+            0,
+            0,
+            3,
+            2,
+            0,
+            15
+          ]
+        ]
+      },
+      "test_threshold_sweep": [
+        {
+          "threshold": 0.3,
+          "coverage": 0.9658,
+          "decided_count": 367,
+          "bin_accuracy_on_decided": 0.891,
+          "false_accept_rate": 0.1053,
+          "false_accept_rate_on_decided": 0.109
+        },
+        {
+          "threshold": 0.35,
+          "coverage": 0.9553,
+          "decided_count": 363,
+          "bin_accuracy_on_decided": 0.8953,
+          "false_accept_rate": 0.1,
+          "false_accept_rate_on_decided": 0.1047
+        },
+        {
+          "threshold": 0.4,
+          "coverage": 0.9289,
+          "decided_count": 353,
+          "bin_accuracy_on_decided": 0.9065,
+          "false_accept_rate": 0.0868,
+          "false_accept_rate_on_decided": 0.0935
+        },
+        {
+          "threshold": 0.45,
+          "coverage": 0.8895,
+          "decided_count": 338,
+          "bin_accuracy_on_decided": 0.9201,
+          "false_accept_rate": 0.0711,
+          "false_accept_rate_on_decided": 0.0799
+        },
+        {
+          "threshold": 0.5,
+          "coverage": 0.8553,
+          "decided_count": 325,
+          "bin_accuracy_on_decided": 0.9292,
+          "false_accept_rate": 0.0605,
+          "false_accept_rate_on_decided": 0.0708
+        },
+        {
+          "threshold": 0.55,
+          "coverage": 0.7974,
+          "decided_count": 303,
+          "bin_accuracy_on_decided": 0.9505,
+          "false_accept_rate": 0.0395,
+          "false_accept_rate_on_decided": 0.0495
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 0.7658,
+          "decided_count": 291,
+          "bin_accuracy_on_decided": 0.9485,
+          "false_accept_rate": 0.0395,
+          "false_accept_rate_on_decided": 0.0515
+        },
+        {
+          "threshold": 0.65,
+          "coverage": 0.7421,
+          "decided_count": 282,
+          "bin_accuracy_on_decided": 0.9539,
+          "false_accept_rate": 0.0342,
+          "false_accept_rate_on_decided": 0.0461
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.6868,
+          "decided_count": 261,
+          "bin_accuracy_on_decided": 0.9617,
+          "false_accept_rate": 0.0263,
+          "false_accept_rate_on_decided": 0.0383
+        },
+        {
+          "threshold": 0.75,
+          "coverage": 0.6289,
+          "decided_count": 239,
+          "bin_accuracy_on_decided": 0.9665,
+          "false_accept_rate": 0.0211,
+          "false_accept_rate_on_decided": 0.0335
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.5763,
+          "decided_count": 219,
+          "bin_accuracy_on_decided": 0.968,
+          "false_accept_rate": 0.0184,
+          "false_accept_rate_on_decided": 0.032
+        },
+        {
+          "threshold": 0.85,
+          "coverage": 0.5158,
+          "decided_count": 196,
+          "bin_accuracy_on_decided": 0.9643,
+          "false_accept_rate": 0.0184,
+          "false_accept_rate_on_decided": 0.0357
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.4474,
+          "decided_count": 170,
+          "bin_accuracy_on_decided": 0.9706,
+          "false_accept_rate": 0.0132,
+          "false_accept_rate_on_decided": 0.0294
+        }
+      ],
+      "confusion_matrix_image": "/reports/figures/confusion_matrix_tiny_cnn.png",
+      "learning_curve_image": "/reports/figures/learning_curve_tiny_cnn.png",
+      "own_photos_metrics": null
+    },
+    {
+      "name": "mobilenetv1_025",
+      "parameters": 252685,
+      "macs": 20836736,
+      "float32_size_kb": 1000.14,
+      "int8_size_kb": 350.98,
+      "estimated_peak_activation_kb": 150.0,
+      "peak_activation_note": "First-order estimate: max single-op (input + output) activation bytes in int8.",
+      "float32_test_accuracy": 0.8105,
+      "int8_test_accuracy": 0.7658,
+      "int8_test_macro_f1": 0.7458,
+      "int8_test_bin_accuracy": 0.9132,
+      "float_vs_int8_agreement": 0.8974,
+      "laptop_latency": {
+        "mean_ms": 7.15,
+        "median_ms": 6.304,
+        "p95_ms": 13.947,
+        "note": "Measured on laptop CPU (not microcontroller hardware)."
+      },
+      "quantization": {
+        "input_dtype": "int8",
+        "input_scale": 1.0,
+        "input_zero_point": -128,
+        "output_dtype": "int8",
+        "output_scale": 0.00390625,
+        "output_zero_point": -128,
+        "runtime": "ai-edge-litert"
+      },
+      "budget_check": {
+        "size_ok": true,
+        "peak_ram_ok": true,
+        "int8_io_ok": true,
+        "meets_all": true
+      },
+      "int8_tflite_path": "models/candidates/mobilenetv1_025_int8.tflite",
+      "float32_tflite_path": "models/candidates/mobilenetv1_025_float32.tflite",
+      "test_metrics": {
+        "total_images": 380,
+        "accuracy": 0.7658,
+        "macro_f1": 0.7458,
+        "per_class": {
+          "cardboard": {
+            "precision": 0.8167,
+            "recall": 0.8167,
+            "f1": 0.8167,
+            "support": 60
+          },
+          "glass": {
+            "precision": 0.8727,
+            "recall": 0.6316,
+            "f1": 0.7328,
+            "support": 76
+          },
+          "metal": {
+            "precision": 0.5876,
+            "recall": 0.9194,
+            "f1": 0.717,
+            "support": 62
+          },
+          "paper": {
+            "precision": 0.8298,
+            "recall": 0.8764,
+            "f1": 0.8525,
+            "support": 89
+          },
+          "plastic": {
+            "precision": 0.8136,
+            "recall": 0.6575,
+            "f1": 0.7273,
+            "support": 73
+          },
+          "trash": {
+            "precision": 0.7333,
+            "recall": 0.55,
+            "f1": 0.6286,
+            "support": 20
+          }
+        },
+        "raw_bin_accuracy": 0.9132,
+        "raw_false_accept_rate": 0.0868,
+        "threshold_used": 0.5,
+        "thresholded": {
+          "coverage": 0.8684,
+          "bin_accuracy_on_decided": 0.9485,
+          "false_accept_rate": 0.0447,
+          "false_accept_rate_on_decided": 0.0515,
+          "uncertain_rate": 0.1316
+        },
+        "confusion_matrix": [
+          [
+            49,
+            1,
+            2,
+            6,
+            0,
+            2
+          ],
+          [
+            0,
+            48,
+            18,
+            1,
+            9,
+            0
+          ],
+          [
+            1,
+            0,
+            57,
+            2,
+            2,
+            0
+          ],
+          [
+            5,
+            1,
+            4,
+            78,
+            0,
+            1
+          ],
+          [
+            4,
+            5,
+            11,
+            4,
+            48,
+            1
+          ],
+          [
+            1,
+            0,
+            5,
+            3,
+            0,
+            11
+          ]
+        ]
+      },
+      "test_threshold_sweep": [
+        {
+          "threshold": 0.3,
+          "coverage": 0.9816,
+          "decided_count": 373,
+          "bin_accuracy_on_decided": 0.9169,
+          "false_accept_rate": 0.0816,
+          "false_accept_rate_on_decided": 0.0831
+        },
+        {
+          "threshold": 0.35,
+          "coverage": 0.9684,
+          "decided_count": 368,
+          "bin_accuracy_on_decided": 0.9185,
+          "false_accept_rate": 0.0789,
+          "false_accept_rate_on_decided": 0.0815
+        },
+        {
+          "threshold": 0.4,
+          "coverage": 0.9553,
+          "decided_count": 363,
+          "bin_accuracy_on_decided": 0.9201,
+          "false_accept_rate": 0.0763,
+          "false_accept_rate_on_decided": 0.0799
+        },
+        {
+          "threshold": 0.45,
+          "coverage": 0.9211,
+          "decided_count": 350,
+          "bin_accuracy_on_decided": 0.9343,
+          "false_accept_rate": 0.0605,
+          "false_accept_rate_on_decided": 0.0657
+        },
+        {
+          "threshold": 0.5,
+          "coverage": 0.8684,
+          "decided_count": 330,
+          "bin_accuracy_on_decided": 0.9485,
+          "false_accept_rate": 0.0447,
+          "false_accept_rate_on_decided": 0.0515
+        },
+        {
+          "threshold": 0.55,
+          "coverage": 0.8263,
+          "decided_count": 314,
+          "bin_accuracy_on_decided": 0.9554,
+          "false_accept_rate": 0.0368,
+          "false_accept_rate_on_decided": 0.0446
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 0.7947,
+          "decided_count": 302,
+          "bin_accuracy_on_decided": 0.9636,
+          "false_accept_rate": 0.0289,
+          "false_accept_rate_on_decided": 0.0364
+        },
+        {
+          "threshold": 0.65,
+          "coverage": 0.7395,
+          "decided_count": 281,
+          "bin_accuracy_on_decided": 0.9715,
+          "false_accept_rate": 0.0211,
+          "false_accept_rate_on_decided": 0.0285
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.7,
+          "decided_count": 266,
+          "bin_accuracy_on_decided": 0.9774,
+          "false_accept_rate": 0.0158,
+          "false_accept_rate_on_decided": 0.0226
+        },
+        {
+          "threshold": 0.75,
+          "coverage": 0.6763,
+          "decided_count": 257,
+          "bin_accuracy_on_decided": 0.9805,
+          "false_accept_rate": 0.0132,
+          "false_accept_rate_on_decided": 0.0195
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.5974,
+          "decided_count": 227,
+          "bin_accuracy_on_decided": 0.9912,
+          "false_accept_rate": 0.0053,
+          "false_accept_rate_on_decided": 0.0088
+        },
+        {
+          "threshold": 0.85,
+          "coverage": 0.5526,
+          "decided_count": 210,
+          "bin_accuracy_on_decided": 0.9905,
+          "false_accept_rate": 0.0053,
+          "false_accept_rate_on_decided": 0.0095
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.4368,
+          "decided_count": 166,
+          "bin_accuracy_on_decided": 0.994,
+          "false_accept_rate": 0.0026,
+          "false_accept_rate_on_decided": 0.006
+        }
+      ],
+      "confusion_matrix_image": "/reports/figures/confusion_matrix_mobilenetv1_025.png",
+      "learning_curve_image": "/reports/figures/learning_curve_mobilenetv1_025.png",
+      "own_photos_metrics": null
+    },
+    {
+      "name": "mobilenetv2_035",
+      "parameters": 575526,
+      "macs": 29759408,
+      "float32_size_kb": 2260.12,
+      "int8_size_kb": 798.6,
+      "estimated_peak_activation_kb": 375.0,
+      "peak_activation_note": "First-order estimate: max single-op (input + output) activation bytes in int8.",
+      "float32_test_accuracy": 0.8658,
+      "int8_test_accuracy": 0.8605,
+      "int8_test_macro_f1": 0.8474,
+      "int8_test_bin_accuracy": 0.9368,
+      "float_vs_int8_agreement": 0.9316,
+      "laptop_latency": {
+        "mean_ms": 13.753,
+        "median_ms": 12.039,
+        "p95_ms": 26.825,
+        "note": "Measured on laptop CPU (not microcontroller hardware)."
+      },
+      "quantization": {
+        "input_dtype": "int8",
+        "input_scale": 1.0,
+        "input_zero_point": -128,
+        "output_dtype": "int8",
+        "output_scale": 0.00390625,
+        "output_zero_point": -128,
+        "runtime": "ai-edge-litert"
+      },
+      "budget_check": {
+        "size_ok": true,
+        "peak_ram_ok": true,
+        "int8_io_ok": true,
+        "meets_all": true
+      },
+      "int8_tflite_path": "models/candidates/mobilenetv2_035_int8.tflite",
+      "float32_tflite_path": "models/candidates/mobilenetv2_035_float32.tflite",
+      "test_metrics": {
+        "total_images": 380,
+        "accuracy": 0.8605,
+        "macro_f1": 0.8474,
+        "per_class": {
+          "cardboard": {
+            "precision": 0.8333,
+            "recall": 0.9167,
+            "f1": 0.873,
+            "support": 60
+          },
+          "glass": {
+            "precision": 0.9143,
+            "recall": 0.8421,
+            "f1": 0.8767,
+            "support": 76
+          },
+          "metal": {
+            "precision": 0.8169,
+            "recall": 0.9355,
+            "f1": 0.8722,
+            "support": 62
+          },
+          "paper": {
+            "precision": 0.8636,
+            "recall": 0.8539,
+            "f1": 0.8588,
+            "support": 89
+          },
+          "plastic": {
+            "precision": 0.9355,
+            "recall": 0.7945,
+            "f1": 0.8593,
+            "support": 73
+          },
+          "trash": {
+            "precision": 0.6957,
+            "recall": 0.8,
+            "f1": 0.7442,
+            "support": 20
+          }
+        },
+        "raw_bin_accuracy": 0.9368,
+        "raw_false_accept_rate": 0.0632,
+        "threshold_used": 0.5,
+        "thresholded": {
+          "coverage": 0.9184,
+          "bin_accuracy_on_decided": 0.9742,
+          "false_accept_rate": 0.0237,
+          "false_accept_rate_on_decided": 0.0258,
+          "uncertain_rate": 0.0816
+        },
+        "confusion_matrix": [
+          [
+            55,
+            0,
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            1,
+            64,
+            7,
+            0,
+            4,
+            0
+          ],
+          [
+            2,
+            1,
+            58,
+            0,
+            0,
+            1
+          ],
+          [
+            6,
+            2,
+            2,
+            76,
+            0,
+            3
+          ],
+          [
+            2,
+            3,
+            3,
+            4,
+            58,
+            3
+          ],
+          [
+            0,
+            0,
+            1,
+            3,
+            0,
+            16
+          ]
+        ]
+      },
+      "test_threshold_sweep": [
+        {
+          "threshold": 0.3,
+          "coverage": 0.9921,
+          "decided_count": 377,
+          "bin_accuracy_on_decided": 0.9363,
+          "false_accept_rate": 0.0632,
+          "false_accept_rate_on_decided": 0.0637
+        },
+        {
+          "threshold": 0.35,
+          "coverage": 0.9868,
+          "decided_count": 375,
+          "bin_accuracy_on_decided": 0.9387,
+          "false_accept_rate": 0.0605,
+          "false_accept_rate_on_decided": 0.0613
+        },
+        {
+          "threshold": 0.4,
+          "coverage": 0.9684,
+          "decided_count": 368,
+          "bin_accuracy_on_decided": 0.9457,
+          "false_accept_rate": 0.0526,
+          "false_accept_rate_on_decided": 0.0543
+        },
+        {
+          "threshold": 0.45,
+          "coverage": 0.9474,
+          "decided_count": 360,
+          "bin_accuracy_on_decided": 0.9583,
+          "false_accept_rate": 0.0395,
+          "false_accept_rate_on_decided": 0.0417
+        },
+        {
+          "threshold": 0.5,
+          "coverage": 0.9184,
+          "decided_count": 349,
+          "bin_accuracy_on_decided": 0.9742,
+          "false_accept_rate": 0.0237,
+          "false_accept_rate_on_decided": 0.0258
+        },
+        {
+          "threshold": 0.55,
+          "coverage": 0.8789,
+          "decided_count": 334,
+          "bin_accuracy_on_decided": 0.9731,
+          "false_accept_rate": 0.0237,
+          "false_accept_rate_on_decided": 0.0269
+        },
+        {
+          "threshold": 0.6,
+          "coverage": 0.8526,
+          "decided_count": 324,
+          "bin_accuracy_on_decided": 0.9722,
+          "false_accept_rate": 0.0237,
+          "false_accept_rate_on_decided": 0.0278
+        },
+        {
+          "threshold": 0.65,
+          "coverage": 0.8289,
+          "decided_count": 315,
+          "bin_accuracy_on_decided": 0.981,
+          "false_accept_rate": 0.0158,
+          "false_accept_rate_on_decided": 0.019
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.7816,
+          "decided_count": 297,
+          "bin_accuracy_on_decided": 0.9798,
+          "false_accept_rate": 0.0158,
+          "false_accept_rate_on_decided": 0.0202
+        },
+        {
+          "threshold": 0.75,
+          "coverage": 0.7184,
+          "decided_count": 273,
+          "bin_accuracy_on_decided": 0.989,
+          "false_accept_rate": 0.0079,
+          "false_accept_rate_on_decided": 0.011
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.6684,
+          "decided_count": 254,
+          "bin_accuracy_on_decided": 0.9921,
+          "false_accept_rate": 0.0053,
+          "false_accept_rate_on_decided": 0.0079
+        },
+        {
+          "threshold": 0.85,
+          "coverage": 0.6184,
+          "decided_count": 235,
+          "bin_accuracy_on_decided": 0.9957,
+          "false_accept_rate": 0.0026,
+          "false_accept_rate_on_decided": 0.0043
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.5105,
+          "decided_count": 194,
+          "bin_accuracy_on_decided": 1.0,
+          "false_accept_rate": 0.0,
+          "false_accept_rate_on_decided": 0.0
+        }
+      ],
+      "confusion_matrix_image": "/reports/figures/confusion_matrix_mobilenetv2_035.png",
+      "learning_curve_image": "/reports/figures/learning_curve_mobilenetv2_035.png",
+      "own_photos_metrics": null
+    }
+  ],
+  "validation_threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "coverage": 0.9921,
+      "decided_count": 376,
+      "bin_accuracy_on_decided": 0.9282,
+      "false_accept_rate": 0.0712,
+      "false_accept_rate_on_decided": 0.0718
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 0.9894,
+      "decided_count": 375,
+      "bin_accuracy_on_decided": 0.9307,
+      "false_accept_rate": 0.0686,
+      "false_accept_rate_on_decided": 0.0693
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.9683,
+      "decided_count": 367,
+      "bin_accuracy_on_decided": 0.9373,
+      "false_accept_rate": 0.0607,
+      "false_accept_rate_on_decided": 0.0627
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.942,
+      "decided_count": 357,
+      "bin_accuracy_on_decided": 0.944,
+      "false_accept_rate": 0.0528,
+      "false_accept_rate_on_decided": 0.056
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.9182,
+      "decided_count": 348,
+      "bin_accuracy_on_decided": 0.954,
+      "false_accept_rate": 0.0422,
+      "false_accept_rate_on_decided": 0.046
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.8681,
+      "decided_count": 329,
+      "bin_accuracy_on_decided": 0.9574,
+      "false_accept_rate": 0.0369,
+      "false_accept_rate_on_decided": 0.0426
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.8285,
+      "decided_count": 314,
+      "bin_accuracy_on_decided": 0.9682,
+      "false_accept_rate": 0.0264,
+      "false_accept_rate_on_decided": 0.0318
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.7968,
+      "decided_count": 302,
+      "bin_accuracy_on_decided": 0.9669,
+      "false_accept_rate": 0.0264,
+      "false_accept_rate_on_decided": 0.0331
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.7704,
+      "decided_count": 292,
+      "bin_accuracy_on_decided": 0.976,
+      "false_accept_rate": 0.0185,
+      "false_accept_rate_on_decided": 0.024
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.7203,
+      "decided_count": 273,
+      "bin_accuracy_on_decided": 0.978,
+      "false_accept_rate": 0.0158,
+      "false_accept_rate_on_decided": 0.022
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.6834,
+      "decided_count": 259,
+      "bin_accuracy_on_decided": 0.9807,
+      "false_accept_rate": 0.0132,
+      "false_accept_rate_on_decided": 0.0193
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.6438,
+      "decided_count": 244,
+      "bin_accuracy_on_decided": 0.9795,
+      "false_accept_rate": 0.0132,
+      "false_accept_rate_on_decided": 0.0205
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.5356,
+      "decided_count": 203,
+      "bin_accuracy_on_decided": 0.9951,
+      "false_accept_rate": 0.0026,
+      "false_accept_rate_on_decided": 0.0049
+    }
+  ],
+  "test_threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "coverage": 0.9921,
+      "decided_count": 377,
+      "bin_accuracy_on_decided": 0.9363,
+      "false_accept_rate": 0.0632,
+      "false_accept_rate_on_decided": 0.0637
+    },
+    {
+      "threshold": 0.35,
+      "coverage": 0.9868,
+      "decided_count": 375,
+      "bin_accuracy_on_decided": 0.9387,
+      "false_accept_rate": 0.0605,
+      "false_accept_rate_on_decided": 0.0613
+    },
+    {
+      "threshold": 0.4,
+      "coverage": 0.9684,
+      "decided_count": 368,
+      "bin_accuracy_on_decided": 0.9457,
+      "false_accept_rate": 0.0526,
+      "false_accept_rate_on_decided": 0.0543
+    },
+    {
+      "threshold": 0.45,
+      "coverage": 0.9474,
+      "decided_count": 360,
+      "bin_accuracy_on_decided": 0.9583,
+      "false_accept_rate": 0.0395,
+      "false_accept_rate_on_decided": 0.0417
+    },
+    {
+      "threshold": 0.5,
+      "coverage": 0.9184,
+      "decided_count": 349,
+      "bin_accuracy_on_decided": 0.9742,
+      "false_accept_rate": 0.0237,
+      "false_accept_rate_on_decided": 0.0258
+    },
+    {
+      "threshold": 0.55,
+      "coverage": 0.8789,
+      "decided_count": 334,
+      "bin_accuracy_on_decided": 0.9731,
+      "false_accept_rate": 0.0237,
+      "false_accept_rate_on_decided": 0.0269
+    },
+    {
+      "threshold": 0.6,
+      "coverage": 0.8526,
+      "decided_count": 324,
+      "bin_accuracy_on_decided": 0.9722,
+      "false_accept_rate": 0.0237,
+      "false_accept_rate_on_decided": 0.0278
+    },
+    {
+      "threshold": 0.65,
+      "coverage": 0.8289,
+      "decided_count": 315,
+      "bin_accuracy_on_decided": 0.981,
+      "false_accept_rate": 0.0158,
+      "false_accept_rate_on_decided": 0.019
+    },
+    {
+      "threshold": 0.7,
+      "coverage": 0.7816,
+      "decided_count": 297,
+      "bin_accuracy_on_decided": 0.9798,
+      "false_accept_rate": 0.0158,
+      "false_accept_rate_on_decided": 0.0202
+    },
+    {
+      "threshold": 0.75,
+      "coverage": 0.7184,
+      "decided_count": 273,
+      "bin_accuracy_on_decided": 0.989,
+      "false_accept_rate": 0.0079,
+      "false_accept_rate_on_decided": 0.011
+    },
+    {
+      "threshold": 0.8,
+      "coverage": 0.6684,
+      "decided_count": 254,
+      "bin_accuracy_on_decided": 0.9921,
+      "false_accept_rate": 0.0053,
+      "false_accept_rate_on_decided": 0.0079
+    },
+    {
+      "threshold": 0.85,
+      "coverage": 0.6184,
+      "decided_count": 235,
+      "bin_accuracy_on_decided": 0.9957,
+      "false_accept_rate": 0.0026,
+      "false_accept_rate_on_decided": 0.0043
+    },
+    {
+      "threshold": 0.9,
+      "coverage": 0.5105,
+      "decided_count": 194,
+      "bin_accuracy_on_decided": 1.0,
+      "false_accept_rate": 0.0,
+      "false_accept_rate_on_decided": 0.0
+    }
+  ],
+  "own_photos": {
+    "status": "empty",
+    "total_images": 0,
+    "counts_per_class": {
+      "cardboard": 0,
+      "glass": 0,
+      "metal": 0,
+      "paper": 0,
+      "plastic": 0,
+      "trash": 0
+    },
+    "note": "No photos found in data/own_photos/<class>/ yet. Add 50-100 real photos and re-run python ml/evaluate.py."
+  },
+  "figures": {
+    "confusion_matrix": "/reports/figures/confusion_matrix.png",
+    "threshold_sweep": "/reports/figures/threshold_sweep.png"
+  }
+}

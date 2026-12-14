@@ -1,0 +1,20 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Raw downloaded dataset (re-created via ml/download_data.py)
+data/raw/
+data/*.zip
+
+# User-only notes & scratch files
+note.txt
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

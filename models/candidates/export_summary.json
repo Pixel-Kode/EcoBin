@@ -1,0 +1,121 @@
+{
+  "hardware_budget": {
+    "max_model_size_kb": 3072.0,
+    "max_peak_activation_kb": 2048.0,
+    "quantization": "int8"
+  },
+  "selected_model": "mobilenetv2_035",
+  "candidates": [
+    {
+      "name": "tiny_cnn",
+      "parameters": 140353,
+      "macs": 23823040,
+      "float32_size_kb": 552.2,
+      "int8_size_kb": 188.98,
+      "estimated_peak_activation_kb": 225.0,
+      "peak_activation_note": "First-order estimate: max single-op (input + output) activation bytes in int8.",
+      "float32_test_accuracy": 0.7763,
+      "int8_test_accuracy": 0.7737,
+      "int8_test_macro_f1": 0.7624,
+      "int8_test_bin_accuracy": 0.8789,
+      "float_vs_int8_agreement": 0.9816,
+      "laptop_latency": {
+        "mean_ms": 5.144,
+        "median_ms": 4.748,
+        "p95_ms": 8.218,
+        "note": "Measured on laptop CPU (not microcontroller hardware)."
+      },
+      "quantization": {
+        "input_dtype": "int8",
+        "input_scale": 1.0,
+        "input_zero_point": -128,
+        "output_dtype": "int8",
+        "output_scale": 0.00390625,
+        "output_zero_point": -128,
+        "runtime": "ai-edge-litert"
+      },
+      "budget_check": {
+        "size_ok": true,
+        "peak_ram_ok": true,
+        "int8_io_ok": true,
+        "meets_all": true
+      },
+      "int8_tflite_path": "models/candidates/tiny_cnn_int8.tflite",
+      "float32_tflite_path": "models/candidates/tiny_cnn_float32.tflite"
+    },
+    {
+      "name": "mobilenetv1_025",
+      "parameters": 252685,
+      "macs": 20836736,
+      "float32_size_kb": 1000.14,
+      "int8_size_kb": 350.98,
+      "estimated_peak_activation_kb": 150.0,
+      "peak_activation_note": "First-order estimate: max single-op (input + output) activation bytes in int8.",
+      "float32_test_accuracy": 0.8105,
+      "int8_test_accuracy": 0.7658,
+      "int8_test_macro_f1": 0.7458,
+      "int8_test_bin_accuracy": 0.9132,
+      "float_vs_int8_agreement": 0.8974,
+      "laptop_latency": {
+        "mean_ms": 7.15,
+        "median_ms": 6.304,
+        "p95_ms": 13.947,
+        "note": "Measured on laptop CPU (not microcontroller hardware)."
+      },
+      "quantization": {
+        "input_dtype": "int8",
+        "input_scale": 1.0,
+        "input_zero_point": -128,
+        "output_dtype": "int8",
+        "output_scale": 0.00390625,
+        "output_zero_point": -128,
+        "runtime": "ai-edge-litert"
+      },
+      "budget_check": {
+        "size_ok": true,
+        "peak_ram_ok": true,
+        "int8_io_ok": true,
+        "meets_all": true
+      },
+      "int8_tflite_path": "models/candidates/mobilenetv1_025_int8.tflite",
+      "float32_tflite_path": "models/candidates/mobilenetv1_025_float32.tflite"
+    },
+    {
+      "name": "mobilenetv2_035",
+      "parameters": 575526,
+      "macs": 29759408,
+      "float32_size_kb": 2260.12,
+      "int8_size_kb": 798.6,
+      "estimated_peak_activation_kb": 375.0,
+      "peak_activation_note": "First-order estimate: max single-op (input + output) activation bytes in int8.",
+      "float32_test_accuracy": 0.8658,
+      "int8_test_accuracy": 0.8605,
+      "int8_test_macro_f1": 0.8474,
+      "int8_test_bin_accuracy": 0.9368,
+      "float_vs_int8_agreement": 0.9316,
+      "laptop_latency": {
+        "mean_ms": 13.753,
+        "median_ms": 12.039,
+        "p95_ms": 26.825,
+        "note": "Measured on laptop CPU (not microcontroller hardware)."
+      },
+      "quantization": {
+        "input_dtype": "int8",
+        "input_scale": 1.0,
+        "input_zero_point": -128,
+        "output_dtype": "int8",
+        "output_scale": 0.00390625,
+        "output_zero_point": -128,
+        "runtime": "ai-edge-litert"
+      },
+      "budget_check": {
+        "size_ok": true,
+        "peak_ram_ok": true,
+        "int8_io_ok": true,
+        "meets_all": true
+      },
+      "int8_tflite_path": "models/candidates/mobilenetv2_035_int8.tflite",
+      "float32_tflite_path": "models/candidates/mobilenetv2_035_float32.tflite"
+    }
+  ]
+}

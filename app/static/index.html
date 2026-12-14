@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoBin — A Bin That Refuses the Wrong Waste</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">♻</span>
+        <div>
+          <h1>EcoBin <span class="sdg-pill">SDG 12 • TinyML</span></h1>
+          <p class="subtitle">A smart bin simulator that refuses the wrong waste — local int8 TFLite inference</p>
+        </div>
+      </div>
+
+      <section class="session-summary" aria-label="Session summary">
+        <div class="stat-chip">
+          <span class="stat-label">Checked</span>
+          <strong id="stat-total">0</strong>
+        </div>
+        <div class="stat-chip stat-accept">
+          <span class="stat-label">Accepted</span>
+          <strong id="stat-accept">0</strong>
+        </div>
+        <div class="stat-chip stat-refuse">
+          <span class="stat-label">Refused</span>
+          <strong id="stat-refuse">0</strong>
+        </div>
+        <div class="stat-chip stat-uncertain">
+          <span class="stat-label">Uncertain</span>
+          <strong id="stat-uncertain">0</strong>
+        </div>
+        <button id="btn-reset-stats" type="button" class="btn btn-ghost btn-sm" title="Reset session counters">
+          Reset
+        </button>
+      </section>
+    </div>
+
+    <div id="global-alert" class="container alert-banner hidden" role="alert"></div>
+  </header>
+
+  <nav class="tab-bar container" role="tablist" aria-label="EcoBin sections">
+    <button
+      id="tab-btn-live"
+      class="tab-btn active"
+      role="tab"
+      aria-selected="true"
+      aria-controls="panel-live"
+      data-tab="live"
+    >
+      1. Live Webcam
+    </button>
+    <button
+      id="tab-btn-upload"
+      class="tab-btn"
+      role="tab"
+      aria-selected="false"
+      aria-controls="panel-upload"
+      data-tab="upload"
+    >
+      2. Upload Photos
+    </button>
+    <button
+      id="tab-btn-results"
+      class="tab-btn"
+      role="tab"
+      aria-selected="false"
+      aria-controls="panel-results"
+      data-tab="results"
+    >
+      3. Model &amp; Results
+    </button>
+  </nav>
+
+  <main id="main-content" class="container">
+    <!-- SHARED DECISION CONTROLS -->
+    <section class="card controls-card" aria-label="Bin mode and threshold controls">
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="bin-mode-select">Bin Mode (which bin am I standing at?)</label>
+          <select id="bin-mode-select">
+            <option value="sort">Sort for me (auto-select correct bin)</option>
+            <option value="paper_bin">Paper &amp; Cardboard Bin</option>
+            <option value="containers_bin">Containers Bin (Plastic, Metal, Glass)</option>
+            <option value="general_waste">General Waste Bin (Trash)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="threshold-slider">
+            Confidence Threshold: <strong id="threshold-value">0.60</strong>
+          </label>
+          <input id="threshold-slider" type="range" min="0.30" max="0.95" step="0.05" value="0.60">
+        </div>
+
+        <div class="control-group live-only-control">
+          <label for="smooth-n-input">
+            Avg Frames (N): <strong id="smooth-n-value">5</strong>
+          </label>
+          <input id="smooth-n-input" type="range" min="1" max="10" step="1" value="5">
+        </div>
+
+        <div class="control-group live-only-control">
+          <label for="stable-m-input">
+            Steady Frames (M): <strong id="stable-m-value">3</strong>
+          </label>
+          <input id="stable-m-input" type="range" min="1" max="6" step="1" value="3">
+        </div>
+      </div>
+
+      <p class="tradeoff-note">
+        <strong>Contamination trade-off:</strong> Wrongly accepting waste contaminates recycling streams.
+        Higher thresholds make the bin stricter — preferring safe refusals (<code>UNCERTAIN</code> / <code>REFUSE</code>)
+        over false accepts.
+      </p>
+    </section>
+
+    <!-- TAB 1: LIVE WEBCAM -->
+    <section id="panel-live" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-live">
+      <div class="live-layout">
+        <div class="card camera-card">
+          <div class="camera-toolbar">
+            <div class="camera-picker-wrap">
+              <label for="camera-select">Camera:</label>
+              <select id="camera-select" aria-label="Select webcam device">
+                <option value="">Default camera</option>
+              </select>
+            </div>
+            <div class="camera-actions">
+              <button id="btn-start-cam" type="button" class="btn btn-primary">Start Camera</button>
+              <button id="btn-stop-cam" type="button" class="btn btn-secondary" disabled>Stop Camera</button>
+            </div>
+          </div>
+
+          <div id="camera-status" class="status-box hidden" role="status"></div>
+
+          <div class="video-stage">
+            <video id="webcam-video" autoplay playsinline muted></video>
+            <canvas id="capture-canvas" width="160" height="160" class="hidden" aria-hidden="true"></canvas>
+            <div id="video-overlay" class="video-overlay">
+              <span id="overlay-label">Camera stopped</span>
+              <span id="overlay-conf">—</span>
+            </div>
+          </div>
+          <p class="helper-text">
+            Frames are resized locally to <span id="capture-size-label">160&times;160</span> RGB (~3 FPS) and never saved or sent outside your laptop.
+            Empty backgrounds trigger the confidence + entropy gate (<code>UNCERTAIN</code>).
+          </p>
+        </div>
+
+        <div class="live-right">
+          <div id="live-result-card" class="card result-card state-neutral" aria-live="polite">
+            <div class="result-badge" id="live-decision-badge">WAITING</div>
+            <h2 id="live-decision-title">Start the camera or upload a photo</h2>
+            <p id="live-decision-msg">Show one item clearly in front of the webcam to classify it.</p>
+            <div class="result-meta">
+              <span>Top class: <strong id="live-top-class">—</strong></span>
+              <span>Confidence: <strong id="live-confidence">—</strong></span>
+              <span>Inference: <strong id="live-latency">—</strong></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Class Probabilities (Smoothed)</h3>
+            <div id="live-prob-bars" class="prob-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card simulator-card" aria-label="Physical 3-bin simulator">
+        <div class="sim-header">
+          <h3>Physical Bin Simulator</h3>
+          <span id="sim-mode-caption" class="sim-caption">Mode: Sort for me</span>
+        </div>
+        <div class="bins-row">
+          <div class="bin-unit" id="sim-paper_bin" data-bin="paper_bin">
+            <div class="bin-lid"><span class="lid-handle"></span></div>
+            <div class="bin-body">
+              <div class="bin-title">Paper &amp; Cardboard</div>
+              <div class="bin-accepts">paper, cardboard</div>
+              <div class="bin-state-pill" id="state-paper_bin">CLOSED</div>
+            </div>
+          </div>
+          <div class="bin-unit" id="sim-containers_bin" data-bin="containers_bin">
+            <div class="bin-lid"><span class="lid-handle"></span></div>
+            <div class="bin-body">
+              <div class="bin-title">Containers</div>
+              <div class="bin-accepts">plastic, metal, glass</div>
+              <div class="bin-state-pill" id="state-containers_bin">CLOSED</div>
+            </div>
+          </div>
+          <div class="bin-unit" id="sim-general_waste" data-bin="general_waste">
+            <div class="bin-lid"><span class="lid-handle"></span></div>
+            <div class="bin-body">
+              <div class="bin-title">General Waste</div>
+              <div class="bin-accepts">trash</div>
+              <div class="bin-state-pill" id="state-general_waste">CLOSED</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 2: UPLOAD -->
+    <section id="panel-upload" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-upload" hidden>
+      <div class="card">
+        <div class="upload-header">
+          <div>
+            <h2>Upload Waste Photos</h2>
+            <p class="helper-text">Drag and drop one or many JPEG/PNG/WEBP images (max 10 MB each). Runs local int8 TFLite inference.</p>
+          </div>
+          <div class="upload-actions">
+            <button id="btn-export-csv" type="button" class="btn btn-secondary" disabled>
+              Download Results CSV
+            </button>
+            <button id="btn-clear-uploads" type="button" class="btn btn-ghost" disabled>
+              Clear Grid
+            </button>
+          </div>
+        </div>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop waste images here or click to browse">
+          <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="hidden">
+          <p class="dropzone-title">Drop images here or click to select files</p>
+          <p class="dropzone-sub">Applies the selected Bin Mode and Confidence Threshold above</p>
+        </div>
+
+        <div id="upload-status" class="status-box hidden" role="status"></div>
+        <div id="upload-grid" class="upload-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODEL & RESULTS -->
+    <section id="panel-results" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-results" hidden>
+      <div id="results-loading" class="card">Loading evaluation metrics from <code>/api/results</code>...</div>
+      <div id="results-content" class="hidden">
+        <div class="card">
+          <div class="results-header">
+            <div>
+              <h2>TinyML Model Comparison</h2>
+              <p id="results-subtitle" class="helper-text"></p>
+            </div>
+            <div id="budget-pill" class="sdg-pill"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="comparison-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Int8 Size</th>
+                  <th>Params</th>
+                  <th>MACs</th>
+                  <th>Peak RAM (est.)</th>
+                  <th>Test Acc</th>
+                  <th>Macro-F1</th>
+                  <th>Bin Acc (raw)</th>
+                  <th>False-Accept</th>
+                  <th>Float/Int8 Agree</th>
+                  <th>Laptop Latency*</th>
+                  <th>Budget</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="helper-text">
+            *Laptop latency is measured on this laptop's CPU and is <strong>not</strong> microcontroller latency.
+            Peak activation RAM is a first-order estimate (largest single-op input + output bytes in int8).
+          </p>
+        </div>
+
+        <div class="results-two-col">
+          <div class="card">
+            <h3>Final Model Confusion Matrix</h3>
+            <img id="img-confusion" alt="Confusion matrix for final int8 model" class="report-img">
+          </div>
+          <div class="card">
+            <h3>Threshold Trade-off (Coverage vs Contamination)</h3>
+            <img id="img-threshold" alt="Threshold sweep plot showing coverage, bin accuracy, and false-accept rate" class="report-img">
+          </div>
+        </div>
+
+        <div class="results-two-col">
+          <div class="card" id="own-photos-card">
+            <h3>Real-World Test (<code>data/own_photos/</code>)</h3>
+            <div id="own-photos-body"></div>
+          </div>
+
+          <div class="card limitations-box">
+            <h3>Known Limitations &amp; Honest Caveats</h3>
+            <ul>
+              <li><strong>White-background dataset:</strong> TrashNet photos are centred items on a white poster board. Real desks, hands, and cluttered scenes introduce domain shift.</li>
+              <li><strong>Small &amp; imbalanced classes:</strong> Only 6 classes exist, and <code>trash</code> has just 137 images (vs 594 for <code>paper</code>).</li>
+              <li><strong>Near-duplicate photos:</strong> TrashNet contains multiple angles of the same physical object, so random splits can look slightly optimistic.</li>
+              <li><strong>No empty-scene class:</strong> Live mode relies on a confidence + Shannon entropy gate to stay <code>UNCERTAIN</code> on blank backgrounds.</li>
+              <li><strong>Hardware caveats:</strong> Peak RAM is a first-order op-level estimate and reported latency is laptop CPU speed, not an MCU benchmark.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <p>
+      <strong>Why this matters (SDG 12 — Responsible Consumption &amp; Production):</strong>
+      Even a few contaminated items (food/trash or liquids tossed into paper or container bins) can spoil
+      an entire batch of recyclables. By refusing wrong items at the point of disposal, EcoBin reduces
+      downstream sorting waste and contamination.
+    </p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

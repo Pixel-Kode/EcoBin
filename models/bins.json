@@ -1,0 +1,35 @@
+{
+  "classes": [
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "trash"
+  ],
+  "bins": {
+    "paper_bin": [
+      "paper",
+      "cardboard"
+    ],
+    "containers_bin": [
+      "plastic",
+      "metal",
+      "glass"
+    ],
+    "general_waste": [
+      "trash"
+    ]
+  },
+  "bin_labels": {
+    "paper_bin": "Paper & Cardboard Bin",
+    "containers_bin": "Containers Bin (Plastic, Metal, Glass)",
+    "general_waste": "General Waste Bin"
+  },
+  "default_threshold": 0.5,
+  "max_entropy_ratio": 0.85,
+  "live_smoothing": {
+    "window_size_n": 5,
+    "stability_frames_m": 3
+  }
+}
