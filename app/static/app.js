@@ -31,6 +31,8 @@
     stableDecision: null,
     lastCountedKey: null,
     uploadRows: [],
+    hwConnected: false,
+    lastHwStateKey: null,
   };
 
   const el = (id) => document.getElementById(id);
@@ -231,6 +233,7 @@
         updateStats(candidate.decision);
         state.lastCountedKey = announceKey;
       }
+      notifyHardware(candidate);
     } else if (state.stableDecision) {
       shown = { ...state.stableDecision, probabilities: avgProbs };
     } else {
@@ -450,6 +453,7 @@
 
       data.items.forEach((item, idx) => {
         updateStats(item.decision);
+        if (idx === data.items.length - 1) notifyHardware(item, true);
         const fileObj = files[idx];
         const previewUrl = URL.createObjectURL(fileObj);
         state.uploadRows.push({
@@ -693,6 +697,96 @@
     });
 
     loadResultsTab();
+    initHardwareBridge();
+  }
+
+  function renderHardwareStatus(hw) {
+    state.hwConnected = Boolean(hw && hw.connected);
+    const pill = el("hw-status-pill");
+    const sel = el("hw-port-select");
+    const btnConn = el("btn-hw-connect");
+    const btnDisc = el("btn-hw-disconnect");
+
+    if (sel && hw && Array.isArray(hw.available_ports)) {
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">Auto-detect CH9102</option>';
+      for (const p of hw.available_ports) {
+        const opt = document.createElement("option");
+        opt.value = p.device;
+        opt.textContent = p.description ? `${p.device} — ${p.description}` : p.device;
+        sel.appendChild(opt);
+      }
+      if (hw.port && hw.available_ports.some((p) => p.device === hw.port)) {
+        sel.value = hw.port;
+      } else if (prev && hw.available_ports.some((p) => p.device === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    if (pill) {
+      pill.classList.remove("hw-connected", "hw-disconnected");
+      if (state.hwConnected) {
+        pill.classList.add("hw-connected");
+        pill.textContent = `ESP32: ${hw.port} Connected`;
+      } else {
+        pill.classList.add("hw-disconnected");
+        pill.textContent = hw && hw.error ? `ESP32: ${hw.error}` : "ESP32: Not connected";
+      }
+    }
+    if (btnConn) btnConn.disabled = state.hwConnected;
+    if (btnDisc) btnDisc.disabled = !state.hwConnected;
+
+    if (hw && hw.esp32_bin_mode) {
+      const modeSel = el("bin-mode-select");
+      if (modeSel && modeSel.value !== hw.esp32_bin_mode) {
+        modeSel.value = hw.esp32_bin_mode;
+        resetSmoother();
+        updateBinSimulator({ decision: "UNCERTAIN", correct_bin: null }, modeSel.value);
+      }
+    }
+  }
+
+  async function initHardwareBridge() {
+    el("btn-hw-connect").addEventListener("click", async () => {
+      const form = new FormData();
+      const port = el("hw-port-select").value;
+      if (port) form.append("port", port);
+      const resp = await fetch("/api/hardware/connect", { method: "POST", body: form });
+      if (resp.ok) renderHardwareStatus(await resp.json());
+    });
+
+    el("btn-hw-disconnect").addEventListener("click", async () => {
+      const resp = await fetch("/api/hardware/disconnect", { method: "POST" });
+      if (resp.ok) renderHardwareStatus(await resp.json());
+    });
+
+    try {
+      // Auto-connect to CH9102 / COM10 on startup if available.
+      const resp = await fetch("/api/hardware/connect", { method: "POST" });
+      if (resp.ok) renderHardwareStatus(await resp.json());
+    } catch (_) {
+      // Ignore if backend is offline.
+    }
+  }
+
+  async function notifyHardware(res, force = false) {
+    if (!state.hwConnected) return;
+    const key = `${res.decision}|${res.top_class}|${res.correct_bin_label}`;
+    if (!force && key === state.lastHwStateKey) return;
+    state.lastHwStateKey = key;
+
+    try {
+      const form = new FormData();
+      form.append("decision", res.decision || "UNCERTAIN");
+      form.append("top_class", res.top_class || "-");
+      form.append("confidence", String(res.confidence || 0));
+      form.append("correct_bin_label", res.correct_bin_label || "Hold item closer");
+      form.append("force", force ? "true" : "false");
+      const resp = await fetch("/api/hardware/notify", { method: "POST", body: form });
+      if (resp.ok) renderHardwareStatus(await resp.json());
+    } catch (_) {
+      // Keep live inference uninterrupted if serial write fails.
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);

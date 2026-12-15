@@ -119,6 +119,18 @@
         Higher thresholds make the bin stricter — preferring safe refusals (<code>UNCERTAIN</code> / <code>REFUSE</code>)
         over false accepts.
       </p>
+
+      <div class="hardware-bar" aria-label="M5Stack Fire ESP32 serial bridge">
+        <div class="hardware-left">
+          <span class="hw-label">ESP32 Serial Bridge:</span>
+          <select id="hw-port-select" aria-label="Select ESP32 COM port">
+            <option value="">Auto-detect CH9102</option>
+          </select>
+          <button id="btn-hw-connect" type="button" class="btn btn-secondary btn-sm">Connect</button>
+          <button id="btn-hw-disconnect" type="button" class="btn btn-ghost btn-sm" disabled>Disconnect</button>
+        </div>
+        <span id="hw-status-pill" class="hw-pill hw-disconnected">ESP32: Not connected</span>
+      </div>
     </section>
 
     <!-- TAB 1: LIVE WEBCAM -->

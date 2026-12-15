@@ -262,6 +262,44 @@ select {
   font-size: 0.82rem;
 }
 
+.hardware-bar {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.hardware-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hw-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.hw-pill {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+.hw-connected {
+  background: var(--accept-bg);
+  color: var(--accept);
+  border-color: #b5dfc4;
+}
+.hw-disconnected {
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
 .live-layout {
   display: grid;
   grid-template-columns: 1.15fr 1fr;

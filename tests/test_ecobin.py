@@ -210,3 +210,29 @@ def test_api_predict_all_classes_and_validation() -> None:
         finally:
             for f in opened:
                 f.close()
+
+
+def test_serial_bridge_formatting_and_endpoints() -> None:
+    from app.serial_bridge import format_esp32_message
+
+    msg = format_esp32_message("accept", "plastic", 0.924, "Containers Bin")
+    assert msg == "ACCEPT|plastic|92|Containers Bin\n"
+
+    with TestClient(app) as client:
+        st = client.get("/api/hardware/status")
+        assert st.status_code == 200
+        payload = st.json()
+        assert "connected" in payload
+        assert "available_ports" in payload
+
+        notify = client.post(
+            "/api/hardware/notify",
+            data={
+                "decision": "ACCEPT",
+                "top_class": "plastic",
+                "confidence": "0.92",
+                "correct_bin_label": "Containers Bin",
+            },
+        )
+        assert notify.status_code == 200
+        assert "sent" in notify.json()

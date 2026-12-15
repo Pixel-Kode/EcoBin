@@ -23,6 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from app.serial_bridge import SerialBridge
 from ml.common.decision import decide_item, load_bins_config
 from ml.common.preprocess import preprocess_bytes
 from ml.common.tflite_runner import TFLiteClassifier
@@ -46,12 +47,13 @@ MAX_BATCH_FILES = 50
 
 
 class AppState:
-    """Holds the lazily loaded int8 TFLite classifier and config."""
+    """Holds the lazily loaded int8 TFLite classifier, config, and optional ESP32 serial bridge."""
 
     def __init__(self) -> None:
         self.classifier: Optional[TFLiteClassifier] = None
         self.load_error: Optional[str] = None
         self.config: Dict[str, Any] = load_bins_config()
+        self.serial_bridge = SerialBridge(baudrate=115200)
         self.reload_model()
 
     def reload_model(self) -> None:
@@ -258,3 +260,50 @@ def api_results() -> JSONResponse:
     with RESULTS_PATH.open("r", encoding="utf-8") as f:
         data = json.load(f)
     return JSONResponse(content=data)
+
+
+@app.get("/api/hardware/status")
+def api_hardware_status() -> Dict[str, Any]:
+    """Return ESP32 USB-C serial connection state and available COM ports."""
+    return state.serial_bridge.status()
+
+
+@app.post("/api/hardware/connect")
+def api_hardware_connect(port: Optional[str] = Form(None)) -> Dict[str, Any]:
+    """Connect to the M5Stack Fire V2.6 over USB-C Serial (auto-detects CH9102)."""
+    ok = state.serial_bridge.connect(port=port or None)
+    status = state.serial_bridge.status()
+    status["ok"] = ok
+    if ok:
+        state.serial_bridge.send_decision(
+            "WAIT", "-", 0.0, "Waiting for webcam...", force=True
+        )
+    return status
+
+
+@app.post("/api/hardware/disconnect")
+def api_hardware_disconnect() -> Dict[str, Any]:
+    """Disconnect the M5Stack Fire serial bridge (frees the COM port for Arduino IDE)."""
+    state.serial_bridge.disconnect()
+    return state.serial_bridge.status()
+
+
+@app.post("/api/hardware/notify")
+def api_hardware_notify(
+    decision: str = Form(...),
+    top_class: str = Form("-"),
+    confidence: float = Form(0.0),
+    correct_bin_label: str = Form("Hold item closer"),
+    force: bool = Form(False),
+) -> Dict[str, Any]:
+    """Forward a stabilized decision to the M5Stack Fire screen and RGB LEDs."""
+    sent = state.serial_bridge.send_decision(
+        decision=decision,
+        top_class=top_class,
+        confidence=confidence,
+        correct_bin_label=correct_bin_label,
+        force=force,
+    )
+    status = state.serial_bridge.status()
+    status["sent"] = sent
+    return status
